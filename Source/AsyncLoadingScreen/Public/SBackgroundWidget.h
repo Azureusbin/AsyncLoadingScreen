@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "LoadingScreenSettings.h"
 #include "Widgets/SCompoundWidget.h"
 
 struct FBackgroundSettings;
@@ -25,18 +26,18 @@ public:
 
 	void Construct(const FArguments& InArgs, const FBackgroundSettings& Settings);
 
-	int32 OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect, FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
-protected:
-	// Current total delta time
-	mutable float TotalDeltaTime = 0.0f;
+	void UpdateStyle(const FBackgroundSettings& Settings);
 
-	// Interval time (in seconds) to update the background, a value less than or equal to 0 will not update the background.
-	float Interval = 0.0f;
-
-	// Image slate brush list
-	TArray<TSharedPtr<FDeferredCleanupSlateBrush>> ImageBrushList;
+	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
+		FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle,
+		bool bParentEnabled) const override;
 
 private:
-	// Placeholder widget
-	TSharedRef<SWidget> BackgroundWidget = SNullWidget::NullWidget;
+	bool bUseImgSeq = false;
+	TSharedRef<SWidget> BackgroundImage = SNullWidget::NullWidget;
+	mutable float Interval = 3.0f;
+	mutable float TotalDeltaTime = 0.0f;
+	mutable int32 ImageIndex = 0;
+
+	TArray<TSharedPtr<FDeferredCleanupSlateBrush>> ImageBrushList;
 };

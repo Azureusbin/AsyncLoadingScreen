@@ -13,70 +13,120 @@
 #include "Widgets/Layout/SBorder.h"
 #include "Engine/Texture2D.h"
 #include "AsyncLoadingScreenLibrary.h"
+#include "AsyncLoadingScreen.h"
 
 void SBackgroundWidget::Construct(const FArguments& InArgs, const FBackgroundSettings& Settings)
 {
-	Interval = Settings.UpdateInterval;
+	UpdateStyle(Settings);
 
-	ImageBrushList.Empty();
-	for (auto& Image : Settings.Images)
+	TSharedPtr<FDeferredCleanupSlateBrush> ImageBrush;
+	if (ImageBrushList.IsValidIndex(ImageIndex))
 	{
-		if (Image != nullptr)
+		ImageBrush = ImageBrushList[ImageIndex];
+	}
+
+	ChildSlot
+	[
+		SNew(SBorder)
+		.HAlign(HAlign_Fill)
+		.VAlign(VAlign_Fill)
+		.Padding(Settings.Padding)
+		.BorderBackgroundColor(Settings.BackgroundColor)
+		.BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
+		[
+			SNew(SScaleBox)
+			.Stretch(Settings.ImageStretch)
+			[
+				BackgroundImage = SNew(SImage)
+				.Image(ImageBrush.IsValid() ? ImageBrush->GetSlateBrush() : nullptr)
+			]
+		]
+	];
+
+	EVisibility BGVisibility = ImageBrushList.Num() > 0 ? EVisibility::Visible : EVisibility::Collapsed;
+	BackgroundImage->SetVisibility(BGVisibility);
+}
+
+void SBackgroundWidget::UpdateStyle(const FBackgroundSettings& Settings)
+{
+	bUseImgSeq = Settings.bUseImgSeq;
+	Interval = Settings.Interval;
+
+	FAsyncLoadingScreenModule& LoadingScreenModule = FAsyncLoadingScreenModule::Get();
+
+	if (Settings.Images.Num() == 0)
+		return;
+
+	for (int32 idx = 0; idx < Settings.Images.Num(); idx++)
+	{
+		// Load background from settings
+		UTexture2D* LoadingImage = nullptr;
+		FSoftObjectPath ImageAsset = Settings.Images[idx];
+		UObject* ImageObject = ImageAsset.TryLoad();
+		LoadingImage = Cast<UTexture2D>(ImageObject);
+
+		// If IsPreloadBackgroundImagesEnabled is enabled, load from images array
+		if (LoadingScreenModule.IsPreloadBackgroundImagesEnabled())
 		{
-			ImageBrushList.Add(FDeferredCleanupSlateBrush::CreateBrush(Image));
+			TArray<UTexture2D*> BackgroundImages = LoadingScreenModule.GetBackgroundImages();
+			if (!BackgroundImages.IsEmpty() && BackgroundImages.IsValidIndex(idx))
+			{
+				LoadingImage = BackgroundImages[idx];
+			}
+		}
+
+		if (LoadingImage)
+		{
+			ImageBrushList.Add(FDeferredCleanupSlateBrush::CreateBrush(LoadingImage));
 		}
 	}
 
-	// Pick the image to display, if any is defined
-	int32 ImageIndex = INDEX_NONE;
-	if (ImageBrushList.Num() > 0)
-	{
-		ImageIndex = FMath::RandRange(0, ImageBrushList.Num() - 1);
+	ImageIndex = Settings.bRandom ? FMath::RandRange(0, Settings.Images.Num() - 1) : 0;
 
+	if (!bUseImgSeq)
+	{
 		if (Settings.bSetDisplayBackgroundManually == true)
 		{
-			if (ImageBrushList.IsValidIndex(UAsyncLoadingScreenLibrary::GetDisplayBackgroundIndex()))
+			if (Settings.Images.IsValidIndex(UAsyncLoadingScreenLibrary::GetDisplayBackgroundIndex()))
 			{
 				ImageIndex = UAsyncLoadingScreenLibrary::GetDisplayBackgroundIndex();
-				// A manually chosen background stays on screen; disable the random interval refresh
-				Interval = 0.0f;
 			}
 		}
 	}
 
-	// Always build the border so the background color renders even when no image is defined
-	ChildSlot
-		[
-			SNew(SBorder)
-				.HAlign(HAlign_Fill)
-				.VAlign(VAlign_Fill)
-				.Padding(Settings.Padding)
-				.BorderBackgroundColor(Settings.BackgroundColor)
-				.BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
-				[
-					SNew(SScaleBox)
-						.Stretch(Settings.ImageStretch)
-						[
-							BackgroundWidget = SNew(SImage)
-								.Image(ImageIndex != INDEX_NONE ? ImageBrushList[ImageIndex]->GetSlateBrush() : nullptr)
-						]
-				]
-		];
+	if (BackgroundImage != SNullWidget::NullWidget)
+	{
+		StaticCastSharedRef<SImage>(BackgroundImage)->SetImage(ImageBrushList[ImageIndex].IsValid() ? ImageBrushList[ImageIndex]->GetSlateBrush() : nullptr);
+		EVisibility BGVisibility = ImageBrushList.Num() > 0 ? EVisibility::Visible : EVisibility::Collapsed;
+		BackgroundImage->SetVisibility(BGVisibility);
+	}
 }
 
-int32 SBackgroundWidget::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect, FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const
+int32 SBackgroundWidget::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
+                                 const FSlateRect& MyCullingRect, FSlateWindowElementList& OutDrawElements, int32 LayerId,
+                                 const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const
 {
-	// Update the images if Interval > 0 and Images has more than one element
-	if (Interval > 0.0f && ImageBrushList.Num() > 1)
+	if (bUseImgSeq)
 	{
 		TotalDeltaTime += Args.GetDeltaTime();
 
 		if (TotalDeltaTime >= Interval)
 		{
-			int32 ImageIndex = FMath::RandRange(0, ImageBrushList.Num() - 1);
+			if (ImageBrushList.Num() > 1)
+			{
+				ImageIndex++;
 
-			// Load background from settings
-			StaticCastSharedRef<SImage>(BackgroundWidget)->SetImage(ImageBrushList[ImageIndex]->GetSlateBrush());
+				if (ImageIndex >= ImageBrushList.Num())
+				{
+					ImageIndex = 0;
+				}
+				else if (ImageIndex < 0)
+				{
+					ImageIndex = ImageBrushList.Num() - 1;
+				}
+
+				StaticCastSharedRef<SImage>(BackgroundImage)->SetImage(ImageBrushList[ImageIndex].IsValid() ? ImageBrushList[ImageIndex]->GetSlateBrush() : nullptr);
+			}
 
 			TotalDeltaTime = 0.0f;
 		}

@@ -194,13 +194,22 @@ struct ASYNCLOADINGSCREEN_API FBackgroundSettings
 {
 	GENERATED_BODY()
 
-	// The images randomly display while in the loading screen on top of the movie
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Background")
-	TArray<TObjectPtr<UTexture2D>> Images;
+	/** 轮播背景图片 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Background", meta = (DisplayName = "轮播背景图片"))
+	uint8 bUseImgSeq : 1 = false;
 
-	// Interval time (in seconds) to randomly update the background image, a value less than or equal to 0 will not update the background image.
+	// The images randomly display while in the loading screen on top of the movie
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Background", meta = (AllowedClasses = "/Script/Engine.Texture2D"))
+	TArray<FSoftObjectPath> Images;
+
+	/** Image switch interval in seconds */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Background",
+		meta = (EditConditionHides, EditCondition = "bUseImgSeq", UIMax = 30.00, UIMin = 0.00, ClampMin = "0", ClampMax = "30"))
+	float Interval = 3.0f;
+
+	/** 随机背景图 */
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Background")
-	float UpdateInterval = 0.0f;
+	uint8 bRandom : 1 = false;
 
 	// The scaling type to apply to images.
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Background")
@@ -680,6 +689,25 @@ class ASYNCLOADINGSCREEN_API ULoadingScreenSettings : public UDeveloperSettings
 public:
 
 	ULoadingScreenSettings(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
+
+	/**
+	 * If true, load all background images at the start of the game.
+	 * This is a workaround for the issue when the background image
+	 * is loaded too late with the wrong image scaling.
+	 * This issue only happens in the Standalone or Launch mode.
+	 * The packaged game should work fine.
+	 * If you don't encounter this issue when developing, don't enable
+	 * this option, since it will keep the background images in the
+	 * memory all the time, therefore consumes memory resources.
+	 * However, you can manually remove all the preloaded background
+	 * images by calling the Blueprint function
+	 * "RemovePreloadedBackgroundImages"
+	 * You will need to re-load all background images by calling
+	 * the Blueprint function "PreloadBackgroundImages"
+	 * Note: Call "PreloadBackgroundImages" before the "OpenLevel"
+	 */
+	UPROPERTY(Config, EditAnywhere, Category = "General")
+	bool bPreloadBackgroundImages = false;
 
 	/**
 	 * The startup loading screen when you first open the game. Setup any studio logo movies here.
