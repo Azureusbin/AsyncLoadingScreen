@@ -17,100 +17,82 @@
 #include "LoadingScreenSettings.generated.h"
 
 
-/** 
- * Async Loading Screen Layouts
- */
+/** 异步加载画面布局 */
 UENUM(BlueprintType)
 enum class EAsyncLoadingScreenLayout : uint8
 {
-	/**
-	 * The Classic is a simple, generic layout and fits well with many designs.
-	 * Loading and tip widgets can be at the bottom or top.
-	 */
-	ALSL_Classic UMETA(DisplayName = "Classic"),
-	/** 
-	 * The loading widget is at the center of the screen, tip widget can be at the bottom or top.
-	 * The Center layout is a good choice if your loading icon is the main design.
-	 */
-	ALSL_Center UMETA(DisplayName = "Center"),
-	/**
-	 * The Letterbox layout has two borders on top and bottom of the screen. Loading widget 
-	 * can be on the top and the tip is at the bottom of the screen, or vice versa.
-	 */
-	 ALSL_Letterbox UMETA(DisplayName = "Letterbox"),
-	/**
-	 * The Sidebar layout has a vertical border on the left or right of the screen. The Sidebar 
-	 * is suitable for storytelling, long paragraphs due to the height of the tip widget.
-	 */
-	 ALSL_Sidebar UMETA(DisplayName = "Sidebar"),
-
-	/**
-	 * Similar to Sidebar layout but Dual Sidebar layout has two vertical borders on both left and right of the screen.
-	 * The Dual Sidebar layout is suitable for storytelling, long paragraphs due to the height of the tip widget.
-	 */
-	 ALSL_DualSidebar UMETA(DisplayName = "Dual Sidebar")
+	/** 经典布局：简洁通用，加载和提示组件可位于底部或顶部 */
+	ALSL_Classic UMETA(DisplayName = "经典布局"),
+	/** 居中布局：加载组件位于屏幕中央，提示组件可位于底部或顶部，适合以加载图标为主的设计 */
+	ALSL_Center UMETA(DisplayName = "居中布局"),
+	/** 信箱布局：顶部和底部各有一个边框，加载组件可在顶部，提示在底部，反之亦然 */
+	 ALSL_Letterbox UMETA(DisplayName = "信箱布局"),
+	/** 侧边栏布局：屏幕左侧或右侧有垂直边框，适合长段落叙事文本 */
+	 ALSL_Sidebar UMETA(DisplayName = "侧边栏布局"),
+	/** 双侧边栏布局：类似侧边栏但在屏幕左右两侧各有一个垂直边框，适合长段落叙事文本 */
+	 ALSL_DualSidebar UMETA(DisplayName = "双侧边栏布局")
 };
 
-/** Loading Icon Type*/
+/** 加载图标类型 */
 UENUM(BlueprintType)
 enum class ELoadingIconType : uint8
-{		
-	/** SThrobber widget */
-	LIT_Throbber UMETA(DisplayName = "Throbber"),
-	/** SCircularThrobber widget */
-	LIT_CircularThrobber UMETA(DisplayName = "Circular Throbber"),
-	/** Animated images */
-	LIT_ImageSequence UMETA(DisplayName = "Image Sequence")
+{
+	/** SThrobber 跳动圆点组件 */
+	LIT_Throbber UMETA(DisplayName = "跳动圆点"),
+	/** SCircularThrobber 环形跳动组件 */
+	LIT_CircularThrobber UMETA(DisplayName = "环形跳动"),
+	/** 序列帧动画图片 */
+	LIT_ImageSequence UMETA(DisplayName = "图片序列")
 };
 
-/** Loading Widget type */
+/** 加载组件排列方向 */
 UENUM(BlueprintType)
 enum class ELoadingWidgetType : uint8
 {
-	/** Horizontal alignment */
-	LWT_Horizontal UMETA(DisplayName = "Horizontal"),
-	/** Vertical alignment */
-	LWT_Vertical UMETA(DisplayName = "Vertical"),
+	/** 水平排列 */
+	LWT_Horizontal UMETA(DisplayName = "水平"),
+	/** 垂直排列 */
+	LWT_Vertical UMETA(DisplayName = "垂直"),
 };
 
-/** Alignment for widget*/
+/** 组件对齐设置 */
 USTRUCT(BlueprintType)
 struct FWidgetAlignment
 {
 	GENERATED_BODY()
-	/** The horizontal alignment of the widget.*/
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Alignment Setting")
+	/** 水平对齐 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "对齐设置")
 	TEnumAsByte<EHorizontalAlignment> HorizontalAlignment = EHorizontalAlignment::HAlign_Center;
 
-	/** The vertical alignment of the widget.*/
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Alignment Setting")
+	/** 垂直对齐 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "对齐设置")
 	TEnumAsByte<EVerticalAlignment> VerticalAlignment = EVerticalAlignment::VAlign_Center;
 };
 
-// Text appearance settings
+// 文本外观设置
 USTRUCT(BlueprintType)
 struct FTextAppearance
 {
 	GENERATED_BODY()
 
-	/** Text color and opacity */
-	UPROPERTY(BlueprintReadWrite, Config, EditAnywhere, Category = "Text Appearance")
+	/** 文本颜色与透明度 */
+	UPROPERTY(BlueprintReadWrite, Config, EditAnywhere, Category = "文本外观")
 	FSlateColor ColorAndOpacity = FSlateColor(FLinearColor::White);
 
-	// The font to render the text with.
-	UPROPERTY(BlueprintReadWrite, Config, EditAnywhere, Category = "Text Appearance")
+	/** 字体 */
+	UPROPERTY(BlueprintReadWrite, Config, EditAnywhere, Category = "文本外观")
 	FSlateFontInfo Font;
 
-	/** Drop shadow offset in pixels */
-	UPROPERTY(BlueprintReadWrite, Config, EditAnywhere, Category = "Text Appearance")
+	/** 阴影偏移（像素） */
+	UPROPERTY(BlueprintReadWrite, Config, EditAnywhere, Category = "文本外观")
 	FVector2D ShadowOffset = FVector2D::ZeroVector;
 
-	/** Shadow color and opacity */
-	UPROPERTY(BlueprintReadWrite, Config, EditAnywhere, Category = "Text Appearance")
+	/** 阴影颜色与透明度 */
+	UPROPERTY(BlueprintReadWrite, Config, EditAnywhere, Category = "文本外观")
 	FLinearColor ShadowColorAndOpacity = FLinearColor::White;
 
-	/** How the text should be aligned with the margin. */
-	UPROPERTY(BlueprintReadWrite, Config, EditAnywhere, Category = "Text Appearance")
+	/** 文本对齐方式 */
+	UPROPERTY(BlueprintReadWrite, Config, EditAnywhere, Category = "文本外观")
 	TEnumAsByte <ETextJustify::Type> Justification = ETextJustify::Left;
 };
 
@@ -119,24 +101,24 @@ struct FThrobberSettings
 {
 	GENERATED_BODY()
 
-	/** How many pieces there are */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Appearance, meta = (ClampMin = "1", ClampMax = "25", UIMin = "1", UIMax = "25"))
+	/** 跳动块数量 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "外观", meta = (ClampMin = "1", ClampMax = "25", UIMin = "1", UIMax = "25"))
 	int32 NumberOfPieces = 3;
 
-	/** Should the pieces animate horizontally? */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Appearance)
+	/** 水平方向动画 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "外观")
 	bool bAnimateHorizontally = true;
 
-	/** Should the pieces animate vertically? */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Appearance)
+	/** 垂直方向动画 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "外观")
 	bool bAnimateVertically = true;
 
-	/** Should the pieces animate their opacity? */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Appearance)
+	/** 透明度动画 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "外观")
 	bool bAnimateOpacity = true;
 
-	/** Image to use for each segment of the throbber */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Appearance)
+	/** 跳动块使用的图片 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "外观")
 	FSlateBrush Image;
 };
 
@@ -145,20 +127,20 @@ struct FCircularThrobberSettings
 {
 	GENERATED_BODY()
 
-	/** How many pieces there are */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Appearance, meta = (ClampMin = "1", ClampMax = "25", UIMin = "1", UIMax = "25"))
-	int32 NumberOfPieces = 6; 
+	/** 环形块数量 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "外观", meta = (ClampMin = "1", ClampMax = "25", UIMin = "1", UIMax = "25"))
+	int32 NumberOfPieces = 6;
 
-	/** The amount of time for a full circle (in seconds) */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Appearance, meta = (ClampMin = "0", UIMin = "0"))
+	/** 完整旋转一圈的时间（秒） */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "外观", meta = (ClampMin = "0", UIMin = "0"))
 	float Period = 0.75f;
 
-	/** The radius of the circle. If the throbber is a child of Canvas Panel, the 'Size to Content' option must be enabled in order to set Radius. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Appearance)
+	/** 环形半径。若为 Canvas Panel 子组件，需启用"Size to Content"选项才能设置半径 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "外观")
 	float Radius = 64.0f;
 
-	/** Image to use for each segment of the throbber */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Appearance)
+	/** 环形块使用的图片 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "外观")
 	FSlateBrush Image;
 };
 
@@ -167,74 +149,64 @@ struct FImageSequenceSettings
 {
 	GENERATED_BODY()
 
-	/** An array of images for animating the loading icon.*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Widget Setting")
+	/** 动画序列帧图片数组 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载组件设置")
 	TArray<TObjectPtr<UTexture2D>> Images;
 
-	/** Scale of the images.*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Widget Setting")
+	/** 图片缩放 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载组件设置")
 	FVector2D Scale = FVector2D(1.0f, 1.0f);
 
-	/**
-	 * Time in second to update the images, the smaller value the faster of the animation. A zero value will update the images every frame.
-	 */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Widget Setting", meta = (UIMax = 1.00, UIMin = 0.00, ClampMin = "0", ClampMax = "1"))
+	/** 图片切换间隔（秒），值越小动画越快，0 表示每帧更新 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载组件设置", meta = (UIMax = 1.00, UIMin = 0.00, ClampMin = "0", ClampMax = "1"))
 	float Interval = 0.05f;
 
-	/** Play the image sequence in reverse.*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Widget Setting")
+	/** 反向播放序列帧 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载组件设置")
 	bool bPlayReverse = false;
 };
 
-/**
- * Background widget for the widget loading screen
- */
+/** 加载画面背景组件 */
 USTRUCT(BlueprintType)
 struct ASYNCLOADINGSCREEN_API FBackgroundSettings
 {
 	GENERATED_BODY()
 
 	/** 轮播背景图片 */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Background", meta = (DisplayName = "轮播背景图片"))
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "背景", meta = (DisplayName = "轮播背景图片"))
 	uint8 bUseImgSeq : 1 = false;
 
-	// The images randomly display while in the loading screen on top of the movie
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Background", meta = (AllowedClasses = "/Script/Engine.Texture2D"))
+	/** 加载时随机显示的背景图片 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "背景", meta = (AllowedClasses = "/Script/Engine.Texture2D"))
 	TArray<FSoftObjectPath> Images;
 
-	/** Image switch interval in seconds */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Background",
+	/** 图片切换间隔（秒） */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "背景",
 		meta = (EditConditionHides, EditCondition = "bUseImgSeq", UIMax = 30.00, UIMin = 0.00, ClampMin = "0", ClampMax = "30"))
 	float Interval = 3.0f;
 
 	/** 随机背景图 */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Background")
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "背景")
 	uint8 bRandom : 1 = false;
 
-	// The scaling type to apply to images.
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Background")
+	/** 图片缩放类型 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "背景")
 	TEnumAsByte<EStretch::Type> ImageStretch = EStretch::ScaleToFit;
 
-	/** The padding area between the border and the image it contains.*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Background")
+	/** 边框与内容之间的间距 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "背景")
 	FMargin Padding;
 
-	// The background color. It fills the whole screen when no image is defined, otherwise it is visible in the padding area around the image (padding = 0 hides it).
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Background")
+	/** 背景颜色（无图片或间距为 0 时不可见） */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "背景")
 	FLinearColor BackgroundColor = FLinearColor::Black;
 
-	/**
-	 * If true, you will have to manually set which background index you want to display on the loading screen by calling "SetDisplayBackgroundIndex" function
-	 * in your Blueprint before opening a new level. If the index you set is not valid, then it will display random background in the "Images" array.
-	 * A valid index also disables the random "Update Interval" refresh, so the chosen background stays on screen.
-	 */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Background")
+	/** 手动指定背景图索引。开启后需在蓝图 OpenLevel 前调用 SetDisplayBackgroundIndex，索引无效则随机显示 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "背景")
 	bool bSetDisplayBackgroundManually = false;
 };
 
-/**
- * Loading widget settings
- */
+/** 加载组件设置 */
 USTRUCT(BlueprintType)
 struct ASYNCLOADINGSCREEN_API FLoadingWidgetSettings
 {
@@ -242,451 +214,417 @@ struct ASYNCLOADINGSCREEN_API FLoadingWidgetSettings
 
 	FLoadingWidgetSettings();
 
-	/** Loading icon type*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Widget Setting")
+	/** 加载图标类型 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载组件设置")
 	ELoadingIconType LoadingIconType = ELoadingIconType::LIT_CircularThrobber;
-	
-	/** Loading Widget type*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Widget Setting")
+
+	/** 加载组件排列方向 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载组件设置")
 	ELoadingWidgetType LoadingWidgetType = ELoadingWidgetType::LWT_Horizontal;
 
-	/** Render transform translation of the loading icon.*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Widget Setting")
+	/** 加载图标的变换位移 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载组件设置")
 	FVector2D TransformTranslation = FVector2D(0.0f, 0.0f);
 
-	/** Render transform scale of the loading icon, a negative value will flip the icon.*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Widget Setting")
+	/** 加载图标的变换缩放（负值可翻转） */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载组件设置")
 	FVector2D TransformScale = FVector2D(1.0f, 1.0f);
 
-	/** Render transform pivot of the loading icon (in normalized local space).*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Widget Setting")
+	/** 加载图标的变换中心点（归一化局部坐标） */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载组件设置")
 	FVector2D TransformPivot = FVector2D(0.5f, 0.5f);
 
-	// Text displayed beside the animated icon
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Widget Setting")
+	/** 加载图标旁显示的文本 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载组件设置")
 	FText LoadingText;
 
-	/** Is Loading Text on the right of the loading icon? Ignore this if you don't choose Loading Widget Type = Horizontal.*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Widget Setting")
+	/** 加载文本在图标右侧（仅水平排列时有效） */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载组件设置")
 	bool bLoadingTextRightPosition = true;
 
-	/** Is Loading Text on the top of the loading icon? Ignore this if you don't choose Loading Widget Type = Vertical.*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Widget Setting")
+	/** 加载文本在图标上方（仅垂直排列时有效） */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载组件设置")
 	bool bLoadingTextTopPosition = true;
 
-	// Loading text appearance settings
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Widget Setting")
+	/** 加载文本外观设置 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载组件设置")
 	FTextAppearance Appearance;
 
-	/** Throbber settings. Ignore this if you don't choose the 'Throbber' icon type*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Widget Setting")
+	/** 跳动圆点设置（仅选择"跳动圆点"图标类型时有效） */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载组件设置")
 	FThrobberSettings ThrobberSettings;
 
-	/** Circular Throbber settings. Ignore this if you don't choose the 'Circular Throbber' icon type*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Widget Setting")
+	/** 环形跳动设置（仅选择"环形跳动"图标类型时有效） */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载组件设置")
 	FCircularThrobberSettings CircularThrobberSettings;
 
-	/** Image Sequence settings. Ignore this if you don't choose the 'Image Sequence' icon type*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Widget Setting")
+	/** 图片序列设置（仅选择"图片序列"图标类型时有效） */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载组件设置")
 	FImageSequenceSettings ImageSequenceSettings;
 
-	/** The alignment of the loading text.*/
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loading Widget Setting")
+	/** 加载文本对齐方式 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "加载组件设置")
 	FWidgetAlignment TextAlignment;
 
-	/** The alignment of the loading icon. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loading Widget Setting")
+	/** 加载图标对齐方式 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "加载组件设置")
 	FWidgetAlignment LoadingIconAlignment;
 
-	/** Empty space between the loading text and the loading icon */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loading Widget Setting")
+	/** 加载文本与图标之间的间距 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "加载组件设置")
 	float Space = 1.0f;
 
-	/** Hide the loading widget when the level loading is complete*/
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loading Widget Setting")
+	/** 加载完成后隐藏加载组件 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "加载组件设置")
 	bool bHideLoadingWidgetWhenCompletes = false;
 };
 
 
-/**
- * Tips text settings
- */
+/** 提示文本设置 */
 USTRUCT(BlueprintType)
 struct ASYNCLOADINGSCREEN_API FTipSettings
 {
 	GENERATED_BODY()
 
-	// The tip text randomly display in the loading screen.
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Tip Settings", meta = (MultiLine = true))
+	/** 加载时随机显示的提示文本 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "提示文本设置", meta = (MultiLine = true))
 	TArray<FText> TipText;
 
 	// Interval time (in seconds) to randomly update the tip text, a value less than or equal to 0 will not update the tip text.
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Tip Settings")	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "提示文本设置")
 	float UpdateInterval = 0.0f;
 
-	// Tip text appearance settings
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Tip Settings")
+	/** 提示文本外观设置 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "提示文本设置")
 	FTextAppearance Appearance;
 
-	// The size of the tip before it's wrapped to the next line
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Tip Settings")
+	/** 提示文本自动换行的宽度 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "提示文本设置")
 	float TipWrapAt = 0.0f;
 
-	/**
-	 * If true, you will have to manually set which TipText index you want to display on the loading screen by calling "SetDisplayTipTextIndex" function
-	 * in your Blueprint before opening a new level. If the index you set is not valid, then it will display random Tip in the "TipText" array.
-	 * A valid index also disables the random "Update Interval" refresh, so the chosen tip stays on screen.
-	 */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Tip Settings")
+	/** 手动指定提示文本索引。开启后需在蓝图 OpenLevel 前调用 SetDisplayTipTextIndex，索引无效则随机显示 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "提示文本设置")
 	bool bSetDisplayTipTextManually = false;
 };
 
-/**
- * The text that displayed when loading is complete. Ignore this if you don't set "bShowLoadingCompletedText" = true
- */
+/** 加载完成时显示的文本设置（需开启"显示加载完成文本"） */
 USTRUCT(BlueprintType)
 struct ASYNCLOADINGSCREEN_API FLoadingCompleteTextSettings
 {
 	GENERATED_BODY()
 
-	// The text that shows up when level loading is done.
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Complete Text Settings")
+	/** 加载完成时显示的文本 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载完成文本设置")
 	FText LoadingCompleteText;
 
-	// Text appearance settings
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Complete Text Settings")
+	/** 文本外观设置 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载完成文本设置")
 	FTextAppearance Appearance;
-	
-	/** The alignment of the text.*/
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loading Complete Text Settings")
+
+	/** 文本对齐方式 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "加载完成文本设置")
 	FWidgetAlignment Alignment;
 
-	/** Text padding. */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Complete Text Settings")
+	/** 文本间距 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载完成文本设置")
 	FMargin Padding;
 
-	// Animate the text?
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Complete Text Settings")
+	/** 淡入淡出动画 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载完成文本设置")
 	bool bFadeInOutAnim = true;
 
-	/**
-	 * Animation speed
-	 */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Complete Text Settings", meta = (UIMax = 10.00, UIMin = 0.00, ClampMin = "0", ClampMax = "10"))
+	/** 动画速度 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载完成文本设置", meta = (UIMax = 10.00, UIMin = 0.00, ClampMin = "0", ClampMax = "10"))
 	float AnimationSpeed = 1.0f;
 };
 
-/**
- * Loading Screen Settings
- */
+/** 加载画面设置 */
 USTRUCT(BlueprintType)
 struct ASYNCLOADINGSCREEN_API FALoadingScreenSettings
 {
-	GENERATED_BODY()	
+	GENERATED_BODY()
 
-	// The minimum time that a loading screen should be opened for, -1 if there is no minimum time. I recommend set it to -1.
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Movies Settings")
+	/** 加载画面最小显示时间（秒），-1 表示无最小时间 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "影片设置")
 	float MinimumLoadingScreenDisplayTime = -1;
 
-	/** Post-load delay in seconds. When greater than 0, the loading screen stays visible
-	    for this many additional seconds after loading completes. Set to 0 (default) to disable. */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Movies Settings", meta = (ClampMin = "0.0", UIMin = "0.0"))
+	/** 加载完成后延迟关闭的秒数。大于 0 时加载画面会在加载完成后额外停留此秒数。设为 0（默认）禁用此功能 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "影片设置", meta = (ClampMin = "0.0", UIMin = "0.0"))
 	float PostLoadDelay = 0.0f;
 
-	// If true, the loading screen will disappear as soon as loading is done.
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Movies Settings")
+	/** 加载完成后立即关闭加载画面 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "影片设置")
 	bool bAutoCompleteWhenLoadingCompletes = true;
 
-	// If true, movies can be skipped by clicking the loading screen as long as loading is done.
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Movies Settings")
+	/** 加载完成后可通过点击跳过影片 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "影片设置")
 	bool bMoviesAreSkippable = true;
 
-	/** 
-	 * If true, movie playback continue until Stop is called.
-	 * 
-	 * NOTE: If set "Minimum Loading Screen Display Time" = -1, it will allow players to press any key to stop the loading screen.
-	 * If "Minimum Loading Screen Display Time" >= 0, you have to call "StopLoadingScreen" in the BeginPlay event 
-	 * of your GameInstance, GameMode, or PlayerController blueprint to stop the loading screen ("bAllowEngineTick" must be true)
-	 **/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Movies Settings")
+	/**
+	 * 影片持续播放直到手动调用 Stop。
+	 * 注意：若最小显示时间 = -1，玩家可按任意键跳过；
+	 * 若 >= 0，需在蓝图 BeginPlay 中调用 StopLoadingScreen（需开启"允许引擎 Tick"）
+	 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "影片设置")
 	bool bWaitForManualStop = false;
 
-	/** If true loading screens here cannot have any uobjects of any kind or use any engine features at all. This will start the movies very early as a result on platforms that support it */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Movies Settings")
+	/** 允许在早期启动阶段使用（不能引用任何 UObject 或引擎功能），可在支持的平台上更早开始播放影片 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "影片设置")
 	bool bAllowInEarlyStartup = false;
 
-	/** If true, this will call the engine tick while the game thread is stalled waiting for a loading movie to finish. This only works for post-startup load screens and is potentially unsafe */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Movies Settings")
+	/** 游戏线程等待加载影片完成时继续执行引擎 Tick（仅适用于启动后加载画面，有一定风险） */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "影片设置")
 	bool bAllowEngineTick = false;
 
-	/** Should we just play back, loop, etc.  NOTE: if the playback type is MT_LoopLast, then bAutoCompleteWhenLoadingCompletes will be togged on when the last movie is hit*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Movies Settings")
+	/** 播放模式。注意：MT_LoopLast 模式下最后一个影片播放完后会自动开启自动完成 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "影片设置")
 	TEnumAsByte<EMoviePlaybackType> PlaybackType = EMoviePlaybackType::MT_Normal;
 
-	/**
-	 * All movie files must be locate at Content/Movies/ directory. Suggested format: MPEG-4 Movie (mp4). Enter file path/name without the extension.
-	 * E.g., if you have a movie name my_movie.mp4 in the 'Content/Movies' folder, then enter my_movie in the input field.
-	 */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Movies Settings")
+	/** 影片文件路径（位于 Content/Movies/ 目录）。建议格式：MP4。输入时不带扩展名，如影片为 my_movie.mp4 则输入 my_movie */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "影片设置")
 	TArray<FString> MoviePaths;
-	
-	/**
-	 * If true, shuffle the movies list before playing.
-	 */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Movies Settings")
+
+	/** 播放前随机打乱影片列表 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "影片设置")
 	bool bShuffle = false;
 
-	/**
-	 * If true, the "Shuffle" option will be ignored, and you will have to manually set which Movie index you want to display on the loading screen 
-	 * by calling "SetDisplayMovieIndex" function in your Blueprint before opening a new level.
-	 */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Movies Settings")
+	/** 手动指定播放的影片索引。开启后需在蓝图 OpenLevel 前调用 SetDisplayMovieIndex */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "影片设置")
 	bool bSetDisplayMovieIndexManually = false;
 
-
-	/** 
-	 * Should we show the loading screen widgets (background/tips/loading widget)? Generally you'll want to set this to false if you just want to show a movie.
-	 */ 
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Screen Settings")
-	bool bShowWidgetOverlay = true;		
+	/** 显示加载画面组件（背景/提示/加载图标等）。只播放影片时关闭此选项 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载画面设置")
+	bool bShowWidgetOverlay = true;
 
 	/**
-	 * If true show a text when level loading is completed. Ignore this if you choose "Show Widget Overlay" = false
-	 *
-	 * NOTE: To enable this option properly, you need to set "Wait For Manual Stop" = true, and "Minimum Loading Screen Display Time" = -1.
-	 * This also allows players press any button to stop the Loading Screen.
+	 * 加载完成后显示提示文本。
+	 * 注意：需配合"手动停止"和"最小显示时间 = -1"使用，同时允许玩家按任意键跳过
 	 */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Screen Settings")
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载画面设置")
 	bool bShowLoadingCompleteText = false;
 
-	/**
-	 * The text that displayed when loading is complete. Ignore this if you set "Show Loading Complete Text" = false.
-	 */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Screen Settings")
+	/** 加载完成时显示的文本设置 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载画面设置")
 	FLoadingCompleteTextSettings LoadingCompleteTextSettings;
 
-	/** Background widget for the loading screen. Ignore this if you choose "Show Widget Overlay = false" */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Screen Settings")
-	FBackgroundSettings Background;	
-	
-	/** Tip widget for the loading screen. Ignore this if you choose "Show Widget Overlay = false" */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Screen Settings")
+	/** 加载画面背景组件 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载画面设置")
+	FBackgroundSettings Background;
+
+	/** 加载画面提示文本组件 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载画面设置")
 	FTipSettings TipWidget;
 
-	/** Loading widget for the loading screen. Ignore this if you choose "Show Widget Overlay = false" */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Screen Settings")
+	/** 加载画面加载图标组件 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载画面设置")
 	FLoadingWidgetSettings LoadingWidget;
 
-	/**
-	 * Select async loading screen Layout. Ignore this if you choose "Show Widget Overlay = false"
-	 */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Loading Screen Settings")
+	/** 选择加载画面布局 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "加载画面设置")
 	EAsyncLoadingScreenLayout Layout = EAsyncLoadingScreenLayout::ALSL_Classic;
 };
 
-/** Classic Layout settings*/
+/** 经典布局设置 */
 USTRUCT(BlueprintType)
 struct FClassicLayoutSettings
 {
 	GENERATED_BODY()
 
-	/** Is the border that contains loading and tip widget located at the bottom or top? */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Classic Layout")
+	/** 组件位于底部（否则位于顶部） */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "经典布局")
 	bool bIsWidgetAtBottom = true;
 
-	/** Is loading widget on the left of the tip? */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Classic Layout")
-	bool bIsLoadingWidgetAtLeft = true;	
+	/** 加载图标位于左侧 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "经典布局")
+	bool bIsLoadingWidgetAtLeft = true;
 
-	/** The empty space between loading widget and the tip.*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Classic Layout")
+	/** 加载组件与提示之间的间距 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "经典布局")
 	float Space = 1.0f;
 
-	/** The alignment of the tips. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Classic Layout")
+	/** 提示文本对齐方式 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "经典布局")
 	FWidgetAlignment TipAlignment;
 
-	/** The horizontal alignment of the border background.*/
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Center Layout")
+	/** 边框水平对齐 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "经典布局")
 	TEnumAsByte<EHorizontalAlignment> BorderHorizontalAlignment = EHorizontalAlignment::HAlign_Fill;
 
-	/** The padding area between the border and the widget it contains.*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Classic Layout")
+	/** 边框与内容之间的间距 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "经典布局")
 	FMargin BorderPadding;
 
-	/** Background appearance settings for the border widget */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Classic Layout")
-	FSlateBrush BorderBackground;	
+	/** 边框背景外观 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "经典布局")
+	FSlateBrush BorderBackground;
 };
 
-/** Center Layout settings*/
+/** 居中布局设置 */
 USTRUCT(BlueprintType)
 struct FCenterLayoutSettings
 {
 	GENERATED_BODY()
 
-	/** Is tip located at the bottom or top? */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Center Layout")
-	bool bIsTipAtBottom = true;	
+	/** 提示文本位于底部 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "居中布局")
+	bool bIsTipAtBottom = true;
 
-	/** The alignment of the tips. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Center Layout")
+	/** 提示文本对齐方式 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "居中布局")
 	FWidgetAlignment TipAlignment;
 
-	/** The horizontal alignment of the border.*/
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Center Layout")
+	/** 边框水平对齐 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "居中布局")
 	TEnumAsByte<EHorizontalAlignment> BorderHorizontalAlignment = EHorizontalAlignment::HAlign_Fill;
 
-	/** Offset to bottom or top of the screen depending on the tip located at the bottom or top position.*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Center Layout")
+	/** 边框垂直偏移（根据提示位置偏移到顶部或底部） */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "居中布局")
 	float BorderVerticalOffset = 0.0f;
 
-	/** The padding area between the border and the tips it contains.*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Center Layout")
+	/** 边框与提示之间的间距 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "居中布局")
 	FMargin BorderPadding;
 
-	/** Background appearance settings for tip area */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Center Layout")
+	/** 提示区域背景外观 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "居中布局")
 	FSlateBrush BorderBackground;
 };
 
-/** Letterbox Layout settings*/
+/** 信箱布局设置 */
 USTRUCT(BlueprintType)
 struct FLetterboxLayoutSettings
 {
 	GENERATED_BODY()
 
-	/** Is loading widget located at the bottom or top? */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Letterbox Layout")
+	/** 加载组件位于顶部 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "信箱布局")
 	bool bIsLoadingWidgetAtTop = true;
 
-	/** The alignment of the tips. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Letterbox Layout")
+	/** 提示文本对齐方式 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "信箱布局")
 	FWidgetAlignment TipAlignment;
 
-	/** The alignment of the loading widget. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Letterbox Layout")
+	/** 加载组件对齐方式 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "信箱布局")
 	FWidgetAlignment LoadingWidgetAlignment;
 
-	/** The horizontal alignment of the top border.*/
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Letterbox Layout")
+	/** 顶部边框水平对齐 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "信箱布局")
 	TEnumAsByte<EHorizontalAlignment> TopBorderHorizontalAlignment = EHorizontalAlignment::HAlign_Fill;
 
-	/** The horizontal alignment of the bottom border.*/
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Letterbox Layout")
+	/** 底部边框水平对齐 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "信箱布局")
 	TEnumAsByte<EHorizontalAlignment> BottomBorderHorizontalAlignment = EHorizontalAlignment::HAlign_Fill;
 
-	/** The top padding area between the border and the widget it contains.*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Letterbox Layout")
+	/** 顶部边框与内容间距 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "信箱布局")
 	FMargin TopBorderPadding;
 
-	/** The bottom padding area between the border and the widget it contains.*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Letterbox Layout")
+	/** 底部边框与内容间距 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "信箱布局")
 	FMargin BottomBorderPadding;
 
-	/** Background appearance settings for top border */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Letterbox Layout")
+	/** 顶部边框背景外观 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "信箱布局")
 	FSlateBrush TopBorderBackground;
 
-	/** Background appearance settings for bottom border */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Letterbox Layout")
+	/** 底部边框背景外观 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "信箱布局")
 	FSlateBrush BottomBorderBackground;
 };
 
-/** Sidebar Layout settings*/
+/** 侧边栏布局设置 */
 USTRUCT(BlueprintType)
 struct FSidebarLayoutSettings
 {
 	GENERATED_BODY()
 
-	/** Is the border that contains loading and tip widgets located at the right or left? */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Sidebar Layout")
+	/** 组件位于右侧（否则位于左侧） */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "侧边栏布局")
 	bool bIsWidgetAtRight = true;
 
-	/** Is loading widget on the top of the tip? */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Sidebar Layout")
+	/** 加载图标位于上方 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "侧边栏布局")
 	bool bIsLoadingWidgetAtTop = true;
 
-	/** The empty space between loading widget and the tip.*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Sidebar Layout")
-	float Space = 1.0f;	
+	/** 加载组件与提示之间的间距 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "侧边栏布局")
+	float Space = 1.0f;
 
-	/** The vertical alignment of the vertical box that contains loading/tip widgets. */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Sidebar Layout")
+	/** 包含加载/提示组件的垂直框对齐方式 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "侧边栏布局")
 	TEnumAsByte<EVerticalAlignment> VerticalAlignment = EVerticalAlignment::VAlign_Center;
 
-	/** The alignment of the loading widget. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sidebar Layout")
+	/** 加载组件对齐方式 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "侧边栏布局")
 	FWidgetAlignment LoadingWidgetAlignment;
 
-	/** The alignment of the tips. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sidebar Layout")
+	/** 提示文本对齐方式 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "侧边栏布局")
 	FWidgetAlignment TipAlignment;
 
-	/** The vertical alignment of the border background that contains all widgets. */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Sidebar Layout")
+	/** 边框垂直对齐 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "侧边栏布局")
 	TEnumAsByte<EVerticalAlignment> BorderVerticalAlignment = EVerticalAlignment::VAlign_Fill;
 
-	/** Offset to left or right of the screen depending on the border that contains loading and tip widgets located at the left or right position.*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Sidebar Layout")
+	/** 边框水平偏移（根据组件位于左侧或右侧偏移） */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "侧边栏布局")
 	float BorderHorizontalOffset = 0.0f;
 
-	/** The padding area between the border and the widget it contains.*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Sidebar Layout")
+	/** 边框与内容间距 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "侧边栏布局")
 	FMargin BorderPadding;
 
-	/** Background appearance settings for the border widget */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Sidebar Layout")
+	/** 边框背景外观 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "侧边栏布局")
 	FSlateBrush BorderBackground;
 };
 
-/** Dual Sidebar Layout settings*/
+/** 双侧边栏布局设置 */
 USTRUCT(BlueprintType)
 struct FDualSidebarLayoutSettings
 {
 	GENERATED_BODY()
 
-	/** Is loading widget on the right or left border? */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Dual Sidebar Layout")
+	/** 加载图标在右侧边框 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "双侧边栏布局")
 	bool bIsLoadingWidgetAtRight = true;
 
-	/** The vertical alignment of the left widget. */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Dual Sidebar Layout")
+	/** 左侧组件垂直对齐 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "双侧边栏布局")
 	TEnumAsByte<EVerticalAlignment> LeftVerticalAlignment = EVerticalAlignment::VAlign_Center;
 
-	/** The vertical alignment of the right widget. */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Dual Sidebar Layout")
+	/** 右侧组件垂直对齐 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "双侧边栏布局")
 	TEnumAsByte<EVerticalAlignment> RightVerticalAlignment = EVerticalAlignment::VAlign_Center;
 
-	/** The vertical alignment of the left border background that contains all widgets. */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Dual Sidebar Layout")
+	/** 左侧边框垂直对齐 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "双侧边栏布局")
 	TEnumAsByte<EVerticalAlignment> LeftBorderVerticalAlignment = EVerticalAlignment::VAlign_Fill;
 
-	/** The vertical alignment of the right border background that contains all widgets. */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Dual Sidebar Layout")
+	/** 右侧边框垂直对齐 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "双侧边栏布局")
 	TEnumAsByte<EVerticalAlignment> RightBorderVerticalAlignment = EVerticalAlignment::VAlign_Fill;
 
-	/** The padding area between the left border and the widget it contains.*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Dual Sidebar Layout")
+	/** 左侧边框与内容间距 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "双侧边栏布局")
 	FMargin LeftBorderPadding;
 
-	/** The padding area between the right border and the widget it contains.*/
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Dual Sidebar Layout")
+	/** 右侧边框与内容间距 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "双侧边栏布局")
 	FMargin RightBorderPadding;
 
-	/** Background appearance settings for the left border widget */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Dual Sidebar Layout")
+	/** 左侧边框背景外观 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "双侧边栏布局")
 	FSlateBrush LeftBorderBackground;
 
-	/** Background appearance settings for the right border widget */
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Dual Sidebar Layout")
+	/** 右侧边框背景外观 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "双侧边栏布局")
 	FSlateBrush RightBorderBackground;
 };
 
-/**
- * Async Loading Screen Settings 
- */
-UCLASS(Config = "Game", defaultconfig, meta = (DisplayName = "Async Loading Screen"))
+/** 异步加载画面设置 */
+UCLASS(Config = "Game", defaultconfig, meta = (DisplayName = "异步加载画面"))
 class ASYNCLOADINGSCREEN_API ULoadingScreenSettings : public UDeveloperSettings
 {
 	GENERATED_BODY()
@@ -696,74 +634,42 @@ public:
 	ULoadingScreenSettings(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
 
 	/**
-	 * If true, load all background images at the start of the game.
-	 * This is a workaround for the issue when the background image
-	 * is loaded too late with the wrong image scaling.
-	 * This issue only happens in the Standalone or Launch mode.
-	 * The packaged game should work fine.
-	 * If you don't encounter this issue when developing, don't enable
-	 * this option, since it will keep the background images in the
-	 * memory all the time, therefore consumes memory resources.
-	 * However, you can manually remove all the preloaded background
-	 * images by calling the Blueprint function
-	 * "RemovePreloadedBackgroundImages"
-	 * You will need to re-load all background images by calling
-	 * the Blueprint function "PreloadBackgroundImages"
-	 * Note: Call "PreloadBackgroundImages" before the "OpenLevel"
+	 * 启动时预加载所有背景图片。
+	 * 解决独立运行/启动模式中背景图片加载过晚导致缩放错误的问题。
+	 * 打包游戏通常无此问题。如无此问题建议关闭以节省内存。
+	 * 可通过蓝图 RemovePreloadedBackgroundImages 手动清除，
+	 * 之后调用 PreloadBackgroundImages 重新加载。
+	 * 注意：在 OpenLevel 前调用 PreloadBackgroundImages。
 	 */
-	UPROPERTY(Config, EditAnywhere, Category = "General")
+	UPROPERTY(Config, EditAnywhere, Category = "通用")
 	bool bPreloadBackgroundImages = false;
 
-	/**
-	 * The startup loading screen when you first open the game. Setup any studio logo movies here.
-	 */
-	UPROPERTY(Config, EditAnywhere, Category = "General")
+	/** 首次打开游戏时的启动加载画面（可设置工作室 Logo 影片） */
+	UPROPERTY(Config, EditAnywhere, Category = "通用")
 	FALoadingScreenSettings StartupLoadingScreen;
 
-	/**
-	 * The default loading screen that shows up whenever you open a new level.
-	 */
-	UPROPERTY(Config, EditAnywhere, Category = "General")
+	/** 打开新关卡时的默认加载画面 */
+	UPROPERTY(Config, EditAnywhere, Category = "通用")
 	FALoadingScreenSettings DefaultLoadingScreen;
-	
-	/**
-	 * Classic Layout settings.
-	 * The Classic is a simple, generic layout and fits well with many designs.
-	 * A border that contains loading and tip widgets can be at the bottom or top.
-	 */
-	UPROPERTY(Config, EditAnywhere, Category = "Layout")
+
+	/** 经典布局设置 */
+	UPROPERTY(Config, EditAnywhere, Category = "布局")
 	FClassicLayoutSettings Classic;
-	
-	/**
-	 * Center Layout settings.
-	 * The loading widget is at the center of the screen, tip widget can be at the bottom or top.
-	 * The Center layout is a good choice if your loading icon is the main design.
-	 */
-	UPROPERTY(Config, EditAnywhere, Category = "Layout")
+
+	/** 居中布局设置 */
+	UPROPERTY(Config, EditAnywhere, Category = "布局")
 	FCenterLayoutSettings Center;
 
-	/**
-	 * Letterbox Layout settings.
-	 * The Letterbox layout has two borders on top and bottom of the screen. Loading widget
-	 * can be on the top and the tip is at the bottom of the screen, or vice versa.
-	 */
-	UPROPERTY(Config, EditAnywhere, Category = "Layout")
+	/** 信箱布局设置 */
+	UPROPERTY(Config, EditAnywhere, Category = "布局")
 	FLetterboxLayoutSettings Letterbox;
 
-	/**
-	 * Sidebar Layout settings.
-	 * The Sidebar layout has a vertical border on the left or right of the screen. The Sidebar 
-	 * is suitable for storytelling, long paragraphs due to the height of the tip widget.
-	 */
-	UPROPERTY(Config, EditAnywhere, Category = "Layout")
+	/** 侧边栏布局设置 */
+	UPROPERTY(Config, EditAnywhere, Category = "布局")
 	FSidebarLayoutSettings Sidebar;
 
-	/**
-	 * Dual Sidebar Layout settings
-	 * Similar to Sidebar layout but Dual Sidebar layout has two vertical borders on both left and right of the screen.
-	 * The Dual Sidebar layout is suitable for storytelling, long paragraphs due to the height of the tip widget.
-	 */
-	UPROPERTY(Config, EditAnywhere, Category = "Layout")
+	/** 双侧边栏布局设置 */
+	UPROPERTY(Config, EditAnywhere, Category = "布局")
 	FDualSidebarLayoutSettings DualSidebar;
 
 };
