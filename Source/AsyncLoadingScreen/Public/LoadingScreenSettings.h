@@ -387,7 +387,12 @@ struct ASYNCLOADINGSCREEN_API FALoadingScreenSettings
 	// The minimum time that a loading screen should be opened for, -1 if there is no minimum time. I recommend set it to -1.
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Movies Settings")
 	float MinimumLoadingScreenDisplayTime = -1;
-	
+
+	/** Post-load delay in seconds. When greater than 0, the loading screen stays visible
+	    for this many additional seconds after loading completes. Set to 0 (default) to disable. */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Movies Settings", meta = (ClampMin = "0.0", UIMin = "0.0"))
+	float PostLoadDelay = 0.0f;
+
 	// If true, the loading screen will disappear as soon as loading is done.
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Movies Settings")
 	bool bAutoCompleteWhenLoadingCompletes = true;

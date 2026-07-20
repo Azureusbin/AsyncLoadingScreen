@@ -17,6 +17,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "AsyncLoadingScreenLibrary.h"
 #include "Engine/Texture2D.h"
+#include "Containers/Ticker.h"
 
 DEFINE_LOG_CATEGORY(LogAsyncLoadingScreen);
 
@@ -51,8 +52,12 @@ void FAsyncLoadingScreenModule::ShutdownModule()
 {
 	// This function may be called during shutdown to clean up your module.  For modules that support dynamic reloading,
 	// we call this function before unloading the module.
-	if (!IsRunningDedicatedServer() && IsMoviePlayerEnabled())
+	if (!IsRunningDedicatedServer())
 	{
+		// Cancel any active post-load delay ticker
+		CancelPostLoadDelay();
+
+		// TODO: Unregister later
 		GetMoviePlayer()->OnPrepareLoadingScreen().RemoveAll(this);
 	}
 }
@@ -140,6 +145,30 @@ void FAsyncLoadingScreenModule::SetupLoadingScreen(const FALoadingScreenSettings
 		}
 	}
 
+	// ---- Post-load delay handling ----
+	// Cancel any previously active delay ticker (e.g. from StartupLoadingScreen before DefaultLoadingScreen)
+	CancelPostLoadDelay();
+
+	if (LoadingScreenSettings.PostLoadDelay > 0.0f)
+	{
+		// Override MoviePlayer attributes: we handle the "auto-complete" ourselves via the ticker
+		LoadingScreen.bAutoCompleteWhenLoadingCompletes = false;
+		LoadingScreen.bWaitForManualStop = true;
+		LoadingScreen.bAllowEngineTick = true;
+
+		// Cache the delay duration and reset state
+		PostLoadDelayDuration = LoadingScreenSettings.PostLoadDelay;
+		PostLoadDelayElapsedTime = 0.0f;
+		bPostLoadDelay_LoadingFinished = false;
+
+		// Register a core ticker to poll loading completion and enforce the delay
+		PostLoadDelayTickerHandle = FTSTicker::GetCoreTicker().AddTicker(
+			FTickerDelegate::CreateRaw(this, &FAsyncLoadingScreenModule::OnPostLoadDelayTick)
+		);
+
+		UE_LOG(LogTemp, Log, TEXT("AsyncLoadingScreen: Post-load delay of %.2f seconds configured."), PostLoadDelayDuration);
+	}
+
 	GetMoviePlayer()->SetupLoadingScreen(LoadingScreen);
 }
 
@@ -157,6 +186,46 @@ void FAsyncLoadingScreenModule::ShuffleMovies(TArray<FString>& MoviesList)
 			}
 		}
 	}
+}
+
+bool FAsyncLoadingScreenModule::OnPostLoadDelayTick(float DeltaTime)
+{
+	// Phase 1: Poll until loading is actually finished
+	if (!bPostLoadDelay_LoadingFinished)
+	{
+		if (GetMoviePlayer()->IsLoadingFinished())
+		{
+			bPostLoadDelay_LoadingFinished = true;
+			PostLoadDelayElapsedTime = 0.0f;
+			UE_LOG(LogTemp, Log, TEXT("AsyncLoadingScreen: Loading finished. Starting %.2f second post-load delay."), PostLoadDelayDuration);
+		}
+		return true; // Keep ticking until loading finishes
+	}
+
+	// Phase 2: Count down the post-load delay
+	PostLoadDelayElapsedTime += DeltaTime;
+
+	if (PostLoadDelayElapsedTime >= PostLoadDelayDuration)
+	{
+		UE_LOG(LogTemp, Log, TEXT("AsyncLoadingScreen: Post-load delay complete. Stopping loading screen."));
+		GetMoviePlayer()->StopMovie();
+		PostLoadDelayTickerHandle.Reset();
+		return false; // Stop this ticker
+	}
+
+	return true; // Keep ticking during the delay
+}
+
+void FAsyncLoadingScreenModule::CancelPostLoadDelay()
+{
+	if (PostLoadDelayTickerHandle.IsValid())
+	{
+		FTSTicker::GetCoreTicker().RemoveTicker(PostLoadDelayTickerHandle);
+		PostLoadDelayTickerHandle.Reset();
+	}
+	bPostLoadDelay_LoadingFinished = false;
+	PostLoadDelayElapsedTime = 0.0f;
+	PostLoadDelayDuration = 0.0f;
 }
 
 TArray<UTexture2D*> FAsyncLoadingScreenModule::GetBackgroundImages()

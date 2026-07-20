@@ -10,6 +10,7 @@
 
 #include "CoreMinimal.h"
 #include "Modules/ModuleManager.h"
+#include "Containers/Ticker.h"
 
 struct FALoadingScreenSettings;
 
@@ -96,6 +97,12 @@ private:
 	 * Shuffle the movies list
 	 */
 	void ShuffleMovies(TArray<FString>& MoviesList);
+
+	/** Tick callback for post-load delay countdown */
+	bool OnPostLoadDelayTick(float DeltaTime);
+
+	/** Cancel the post-load delay ticker if active */
+	void CancelPostLoadDelay();
 private:
 
 	// Startup background images array
@@ -107,4 +114,17 @@ private:
 	TArray<class UTexture2D*> DefaultBackgroundImages;
 
 	bool bIsStartupLoadingScreen = false;
+
+	// ---- Post-load delay state ----
+	/** Core ticker delegate handle for the post-load delay */
+	FTSTicker::FDelegateHandle PostLoadDelayTickerHandle;
+
+	/** Accumulated elapsed time after loading finished, for the post-load delay countdown */
+	float PostLoadDelayElapsedTime = 0.0f;
+
+	/** Whether loading has finished (triggers the delay countdown to start) */
+	bool bPostLoadDelay_LoadingFinished = false;
+
+	/** The configured delay duration (cached from settings) */
+	float PostLoadDelayDuration = 0.0f;
 };
